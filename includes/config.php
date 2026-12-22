@@ -45,3 +45,8 @@ define('FB_APP_ID',      env('FB_APP_ID', ''));
 define('FB_APP_SECRET',  env('FB_APP_SECRET', ''));
 define('FB_API_VERSION', env('FB_API_VERSION', 'v24.0'));
 define('FB_REDIRECT_URI', BASE_URL . '/facebook.login.php');
+
+// ---------- Вход с Google ----------
+define('GOOGLE_CLIENT_ID',     env('GOOGLE_CLIENT_ID', ''));
+define('GOOGLE_CLIENT_SECRET', env('GOOGLE_CLIENT_SECRET', ''));
+define('GOOGLE_REDIRECT_URI',  BASE_URL . '/google.login.php');
