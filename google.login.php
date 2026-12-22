@@ -152,15 +152,25 @@ try {
         $userId = (int)$existing['id'];
         $isNew  = false;
     } else {
-        // Имейлът вече е регистриран по друг начин?
-        $st = $pdo->prepare('SELECT provider FROM users WHERE email = ?');
+        // Имейлът вече е регистриран по друг начин (Facebook, имейл…)?
+        // Google дава само потвърдени имейли → човекът притежава адреса,
+        // затова го вписваме в същия профил, без да създаваме нов.
+        $st = $pdo->prepare('SELECT id, status, avatar_url FROM users WHERE email = ?');
         $st->execute([$email]);
-        $other = $st->fetchColumn();
-        if ($other) {
+        $sameEmail = $st->fetch();
+    }
+
+    if (!$existing && $sameEmail) {
+        if ($sameEmail['status'] === 'blocked') {
             $pdo->rollBack();
-            $how = ['email' => 'имейл и парола', 'facebook' => 'Facebook', 'apple' => 'Apple'][$other] ?? $other;
-            google_fail('email exists via ' . $other, "Този имейл вече е регистриран чрез {$how}. Влез по същия начин.");
+            google_fail('blocked user ' . $sameEmail['id'], 'Този профил е блокиран. Свържи се с нас за повече информация.');
         }
+        if (!$sameEmail['avatar_url'] && $avatar) {
+            $pdo->prepare('UPDATE users SET avatar_url = ? WHERE id = ?')->execute([$avatar, $sameEmail['id']]);
+        }
+        $userId = (int)$sameEmail['id'];
+        $isNew  = false;
+    } elseif (!$existing) {
         $pdo->prepare("INSERT INTO users (first_name, last_name, name, email, provider, provider_id, avatar_url)
                        VALUES (?, ?, ?, ?, 'google', ?, ?)")
             ->execute([$first, $last, $name, $email, $googleId, $avatar]);
