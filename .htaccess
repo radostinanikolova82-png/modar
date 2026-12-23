@@ -1,0 +1,5 @@
+# Забранен достъп от браузъра до скрити файлове (.env, .git и др.)
+<FilesMatch "^\.">
+    Require all denied
+</FilesMatch>
+RedirectMatch 404 /\.git
